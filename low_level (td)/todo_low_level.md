@@ -125,6 +125,9 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 
 - ### UI / QOL
 	- [ ] check input at awake of title screen. it gets stuck with mouse even tho it receives gamepad input ?
+	- [x] cacher **save button** dans les options dev
+	- [x] et rajouter **inventory button**
+	- [x] faire que ça popup une vérification quand on veut quitter le jeu et qu'on est pas à un canap
 
 
 
@@ -146,7 +149,7 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 
 
 - [ ] ui :
-	- [ ] mettre un bouton save and exit dans le [[UI_PauseMenu]] quand **dev_tools** est à 0, les deux boutons de d'hab sinon
+	- [x] mettre un bouton save and exit dans le [[UI_PauseMenu]] quand **dev_tools** est à 0, les deux boutons de d'hab sinon
 	- [x] UI hover pas assez visible
 
 	- [ ] rework le [[UI_Sofa]] :

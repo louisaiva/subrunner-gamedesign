@@ -49,7 +49,7 @@ test 1 tags :
 
 ## 2.4. Inspirations Capsule :
 ![[image-23.png|648]]
-
+![[image-30.png|611]]
 ![[image-11.png|363]]![[image-12.png|429]]
 ![[image-13.png]]
 ![[image-17.png]]
