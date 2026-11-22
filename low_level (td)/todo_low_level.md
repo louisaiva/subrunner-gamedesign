@@ -124,7 +124,8 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 	- [ ] design [[AnimSystem_Rework_1]]
 
 - ### UI / QOL
-	- [ ] check input at awake of title screen. it gets stuck with mouse even tho it receives gamepad input ?
+	- [ ] trouver un moyen de fixer la resolution a 16 9
+	- [x] check input at awake of title screen. it gets stuck with mouse even tho it receives gamepad input ?
 	- [x] cacher **save button** dans les options dev
 	- [x] et rajouter **inventory button**
 	- [x] faire que ça popup une vérification quand on veut quitter le jeu et qu'on est pas à un canap
@@ -151,6 +152,7 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 - [ ] ui :
 	- [x] mettre un bouton save and exit dans le [[UI_PauseMenu]] quand **dev_tools** est à 0, les deux boutons de d'hab sinon
 	- [x] UI hover pas assez visible
+		- [ ] faire que les autres UI_ItemSlot non sélectionnés perdent en opacité quand on en a un de sélectionné (comme dans UCS)
 
 	- [ ] rework le [[UI_Sofa]] :
 		- [ ] mettre des boutons, un pour save la partie, un pour regarder la télé (qui devient eteindre la télé une fois appuyé)
@@ -190,7 +192,7 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 		- [ ] [[UI_HDD]]
 
 
-- [ ] **speed run techniques**
+- [ ] [long-term] **speed run techniques**
 	- [ ] dodge quand on passe à travers une porte nous donne un gain de vitesse
 	- [ ] sur un spawner aussi ?
 	- [ ] faire qu'il y ait une fenetre de gain de vitesse possible à chaque dodge au milieu du dodge
