@@ -1,3 +1,5 @@
+ 
+> This document stores info about the marketing of the game, the communication, inspiration etc etc
 
 # 1. Strong points :
 

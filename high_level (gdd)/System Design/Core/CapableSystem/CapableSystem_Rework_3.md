@@ -32,7 +32,7 @@
 		- [ ] ok ça semble une bonne idée de garder ça, mais dans un premier temps rester avec le pipeline de base
 		- [ ] [mid-term] intégrer les autres fichiers de data à la pipeline json instance/kind
 
-	- [ ] écrire un [HolderDataAnalyser] qui, à l'aide de réflection, récupère tous les types de holder data, et montre quelles variables sont [Runtime], [Instance] et [Kind]. et affiche le nombre de variables qui manquent encore un attribut
+	- [x] écrire un [AttributesAnalyzer] qui, à l'aide de réflection, récupère tous les types de holder data, et montre quelles variables sont [Runtime], [Instance] et [Kind]. et affiche le nombre de variables qui manquent encore un attribut
 
 
 	- [ ] écrire [KindData] resolver & faire un test avec le [TemplateJsonConverter] data script
@@ -53,6 +53,7 @@
 	- [ ] gérer les classes qui peuvent contenir à la fois des fields [KindData] & [InstanceData]
 		- [ ] les marquer avec les deux attributs comme ça les 2 contracts resolver les prennent en compte
 		- [x] faire une interface [[DataHolder]] qui sert de vérité pour les contracts.isDataClassRelative()
+		- [ ] comment on fait pour les listes ? List<**AnimLayerData**> ????
 
 	- [ ] réflechir comment doit fonctionner **Duplicate()**
 		- [ ]      **deep-copy** les instances based ?
