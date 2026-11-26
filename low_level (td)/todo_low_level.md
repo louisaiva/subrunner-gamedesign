@@ -140,6 +140,8 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 	- [ ] [[2026_09_22]]
 	- [x] [[2026_09_28]]
 
+- [ ] dummy faire qu'il meure puis revive au bout d'un court laps de temps
+- [ ] rework eat capa pour manger en continu
 
 - [ ] level design ? objects ?
 	- [ ] > mettre des objets interactifs qui ouvre un [[UI_Pool]] en particulier par exemple un placard qui affiche l'inventaire (ou miroir) tuto + récompense le joueur pour l'exploration

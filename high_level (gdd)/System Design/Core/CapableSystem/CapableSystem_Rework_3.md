@@ -17,60 +17,79 @@
 		- améliore les perfs, réduit la taille de la sauvegarde
 
 		- Comment ça marche ? Bonne question jamy
-		- les variables possédant l'attribut [KindData] dans [[CapableData]] & [[CapacityData]] sont désignés comme étant des attributs communs à tous les templates. **ILS NE DOIVENT PAS ETRE INSTANCE BASED**. Ils sont constants après l'initialisation.
+		- les variables sealed (ne possédant pas de sous variables) possédant l'attribut [KindData] dans [[CapableData]] & [[CapacityData]] sont désignés comme étant des attributs communs à tous les templates. **ILS NE DOIVENT PAS ETRE INSTANCE BASED**. Ils sont constants après l'initialisation.
 
 	- Voici un aperçu des différences avec le LOAD/SAVE flow d'avant !![[JSON LOAD & SAVE FLOW CHARTS.excalidraw]]
 ---
 - ## **TODO**
 
 
-	- [ ] vérifier que les fichiers du terrain ([ChunkData], [RoomData], [LevelData], [ControllerData] aussi tant qu'à f, [WorldData]) ne soient pas sur la pipeline json d'instance ????
+	- [x] vérifier que les fichiers du terrain ([ChunkData], [RoomData], [LevelData], [ControllerData] aussi tant qu'à f, [WorldData]) ne soient pas sur la pipeline json d'instance ????
 		- [x] avantages/inconvénients de les garder dans la même pipeline ?
 			- [++] on peut faire des Kind de RoomData typiquement pour appliquer des skins ?
 			- [--] signifie qu'on doit aussi passer par la pipeline de load pour fusionner les kind data dans les bonnes room
 			- [+ ] permet plus généralement d'avoir une meilleure maitrise sur les world save vu qu'on peut modifier les valeurs des templates de kind sans devoir faire tout respawn
-		- [ ] ok ça semble une bonne idée de garder ça, mais dans un premier temps rester avec le pipeline de base
+		- [x] ok ça semble une bonne idée de garder ça, mais dans un premier temps rester avec le pipeline de base
+			- [x] on peut pas vraiment vu que la save est en un seul fichier on peut utiliser un seul resolver pour load
+				- [x] ptet on peut utiliser le old resolver quand on load ???
+				- [x] pas besoin en fait InstanceContractResolver laisse passer toutes les variables des classes qui ne sont pas **DataHolder**
 		- [ ] [mid-term] intégrer les autres fichiers de data à la pipeline json instance/kind
 
 	- [x] écrire un [AttributesAnalyzer] qui, à l'aide de réflection, récupère tous les types de holder data, et montre quelles variables sont [Runtime], [Instance] et [Kind]. et affiche le nombre de variables qui manquent encore un attribut
 
+	- [x] marquer tous les fields de soit [KindData] soit [InstanceData], notamment :
+		- [x] dans CapableData
+			- [x] dans tous les descendants de CapableData
+		- [x] dans CapacityData
+			- [x] dans tous les descendants de CapacityData
+		- [x] dans AnimPlayerData ?
+			- [x] dans AnimLayerData ?
+		- [x] dans FeetData ?
+		- [x] dans InventoryData ?
 
-	- [ ] écrire [KindData] resolver & faire un test avec le [TemplateJsonConverter] data script
-		- [ ] check que ça récupère bien son bon type sans rien faire avec **TypeNameHandling = TypeNameHandling.Auto**
-			- [ ] faire le test simplement dans [TemplateJsonConverter] en mimiquant un premier load depuis un instance/kind json
-		- [ ] clean l'ancien moyen de récupérer la classe précise via le field **data.kind**
 
-	- [ ] marquer tous les fields de soit [KindData] soit [InstanceData], notamment :
-		- [ ] dans CapableData
-			- [ ] dans tous les descendants de CapableData
-		- [ ] dans CapacityData
-			- [ ] dans tous les descendants de CapacityData
-		- [ ] dans AnimPlayerData ?
-			- [ ] dans AnimLayerData ?
-		- [ ] dans FeetData ?
-		- [ ] dans InventoryData ?
+	- [ ] écrire [KindData] resolver
+		- [ ] écrire une load pipeline dans template json converter pour tester instance, kind & old pipeline
+		- [ ] faire un test avec le [TemplateJsonConverter] data script
+			- [ ] check que ça récupère bien son bon type sans rien faire avec **TypeNameHandling = TypeNameHandling.Auto**
+				- [ ] faire le test simplement dans [TemplateJsonConverter] en mimiquant un premier load depuis un instance/kind json
+			- [ ] clean l'ancien moyen de récupérer la classe précise via le field **data.kind**
 
 	- [ ] gérer les classes qui peuvent contenir à la fois des fields [KindData] & [InstanceData]
-		- [ ] les marquer avec les deux attributs comme ça les 2 contracts resolver les prennent en compte
+		- [x] les marquer avec les deux attributs comme ça les 2 contracts resolver les prennent en compte
 		- [x] faire une interface [[DataHolder]] qui sert de vérité pour les contracts.isDataClassRelative()
 		- [ ] comment on fait pour les listes ? List<**AnimLayerData**> ????
 
-	- [ ] réflechir comment doit fonctionner **Duplicate()**
-		- [ ]      **deep-copy** les instances based ?
-		- [ ] **reference-copy**       les kind based ?
 	
 	- [ ] écrire une première load pipeline qui :
+
 		- [ ] deserialize les templates :
 			- [ ] load les templates dans **Engine.loadTemplatesData()**
-			- [ ] cache les [KindData] fields Infos dans un dict par précise class comme on l'a déjà fait autrepart (cached_data_by_kind) pour accélerer le feedage des values de fields kind-based.
+				- [ ] construit un [TC] **Template Capable** pour chaque **Kind**
+
+		- [ ] deserialize les instances :	
+			- [ ] load les instances dans **Engine.LoadWorldData()**
+			- [ ] cache les [InstanceData] fields Infos dans un dict par précise class comme on l'a déjà fait autrepart (cached_data_by_kind) pour accélerer le feedage des values de fields kind-based.
 				- [ ] attention ici c'est bien un Dict<**Type**, List<**FieldInfo**>> qu'on veut et pas basé par kind-id pcq tous les kind de memes type share les même kindspecific fieldinfo.
 				- [ ] uniquement nécessaire pour le premier template de type Type qu'on croise evidemment.
 
-		- [ ] deserialize les instances :
-			- [ ] load les instances dans **Engine.LoadWorldData()**
-			- [ ] récupère le template correspondant du Kind (pas avec le field .kind mais en récupérant la racine de l'id)
-			- [ ] feed les values des fields kind-based cachés précedemment
+			- [ ] récupère le template correspondant du Kind (pas avec le field .kind mais en récupérant la racine de l'id) et le duplique en un nouveau [WC]
+				- [ ] réflechir comment doit fonctionner **Duplicate()**
+					- [ ]      **deep-copy** les instances based ?
+					- [ ] **reference-copy**       les kind based ?
+	
+			- [ ] feed les values des fields [InstanceData] cachés précedemment
 				- [ ] on vérifie le type du field.
 					- [ ] si c un field tout simple, on **SetValue()** direct
 					- [ ] si c un **DataHolder**, alors on le parcourt pour feed ses fields justement, on veut pas l'overwrite
 				- [ ] doit aussi feed les values des classes mères evidemment (fields de CapableData même quand on travaille sur ItemData)
+
+
+	- [ ] faire des tests dans le [TemplateJsonConverter.cs] :
+		- [ ] faire un simple test avec une entité dummy qu'on sauvegarde puis charge avec deux json pipelines :
+			- [ ] Old (just OldContract)
+			- [ ] Instance + Kind
+		- [ ] faire un test ou on charge carrément un monde complet pareil avec les deux pipelines
+			- [ ] peut nous aider à définir si on veut du [DataHolder] sur les chunks, level etc
+	
+	
