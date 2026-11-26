@@ -139,6 +139,7 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 - [ ] fix divers bugs des [[july26demo]]/[[oct26demo]] : 
 	- [ ] [[2026_09_22]]
 	- [x] [[2026_09_28]]
+	- [ ] [[2026_11_27]]
 
 - [ ] dummy faire qu'il meure puis revive au bout d'un court laps de temps
 - [ ] rework eat capa pour manger en continu

@@ -20,6 +20,7 @@
 		- les variables sealed (ne possédant pas de sous variables) possédant l'attribut [KindData] dans [[CapableData]] & [[CapacityData]] sont désignés comme étant des attributs communs à tous les templates. **ILS NE DOIVENT PAS ETRE INSTANCE BASED**. Ils sont constants après l'initialisation.
 
 	- Voici un aperçu des différences avec le LOAD/SAVE flow d'avant !![[JSON LOAD & SAVE FLOW CHARTS.excalidraw]]
+	- voir [[2026_11_26]] : la pipeline LOAD JSON feed les données des fields [InstanceData] plutôt que [KindData] pcq en fait y'a plus de fields [KindData]
 ---
 - ## **TODO**
 
