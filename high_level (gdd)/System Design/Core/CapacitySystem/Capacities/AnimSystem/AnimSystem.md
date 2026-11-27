@@ -3,7 +3,7 @@
 
 - [ ] [[AnimSystem_Rework_1]]
 - [ ] ~~[[AnimSystem_Capacity_Integration_Rework]]~~ (obsolete)
-- [ ] [[AnimSystem_Rework_S_tier (ia)]] (long-term)
+- [ ] [[AnimSystem_Rework_S_tier (ia)]] (deprecated, long-term)
 
 ---
 # description

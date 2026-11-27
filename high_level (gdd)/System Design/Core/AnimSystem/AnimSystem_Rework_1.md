@@ -5,7 +5,8 @@
 
 ---
 - ## **objectifs**
-	- 
+
+	- résoudre les bugs visuel des animations
 
 
 
@@ -25,3 +26,12 @@
 			- faudrait que ça soit stocké dans **Anim** en fait
 				- d'ailleurs **Anim** c'est quoi ? faudrait pas tout rebossé ça en **AnimData** ??
 	- bref ça demand"e un gros rework core là
+
+
+	- [ ] recoder **Anim**
+		- [ ] qu'est ce qu'on veut que ça fasse exactement ?
+		- [x] séparer flipx en 2 :
+			- [x] une variable const sur Anim qui est true seulement pour l'anim avec l'orientation R
+			- [x] une variable sur **AnimPlayer** qui s'update en fonction de l'orientation du capable, et qui
+				- [ ] en soit y'a pas besoin de ça !!! l'animation définie si on doit flip le sprite renderer c tout [+14]
+				- [ ] le réel problème c'est que on doit appliquer le flipX aux anims 
