@@ -17,32 +17,59 @@
 
 
 	- [ ] comment on gère les task ?
-		- [ ] les tasks ont besoin d'être imbriquées non ? en mode [ChunkLoadTask] a besoin de connaitre ses [CapableLoadTask] et doit attendre qu'elles soient finies pour être réellement finie ?
+		- [x] les tasks ont besoin d'être imbriquées non ? en mode [ChunkLoadTask] a besoin de connaitre ses [CapableLoadTask] et doit attendre qu'elles soient finies pour être réellement finie ?
 			- [x] ça signifie que, si on load plusieurs chunks task par task et qu'on attend **task.IsDone** pour passer à la prochaine task bah on perd tout l'interet d'avoir un loader de capable en pile
-			- [ ] plusieurs états ? (+1)
-				- [ ] waiting
-				- [ ] running
-				- [ ] waiting sub tasks -> si on est dans cet état, le chunk est déjà loadé mais les capables sont en train d'être loadés, on peut passer à la task suivantes
-				- [ ] done -> ici on est sur que le chunk est loadé et tous ses capables aussi
+			- [x] plusieurs états ? (+1)
+				- [x] waiting
+				- [x] running
+				- [x] waiting sub tasks -> si on est dans cet état, le chunk est déjà loadé mais les capables sont en train d'être loadés, on peut passer à la task suivantes
+				- [x] done -> ici on est sur que le chunk est loadé et tous ses capables aussi
+				- [x] canceled -> se propage aux tasks enfants. si on est ici ça signifie qu'on a pas fait la tache / la tache a été annulée pour diverses raisons, mais pas besoin d'annuler la tache d'au dessus ! *ex: on load un chunk, sauf qu'un de ces capables qu'on doit loader quitte le chunk au même moment. alors on doit annuler la task de chargement de cette entité, et donc annuler le chargement de ses capacités, mais on ne doit pas annuler le chargement du chunk pour autant*
+				- [obsolete] [NOPE] canceling ???? -> nécessaire si canceler une task doit appeler la tache inverse. 
+					- [-2] ne pas faire ça ça fait de la récursion. on va entrer dans des loop infinies. il vaut mieux qu'une tache soit annulée LORSQUE la tache inverse est créée. ex : **CapableLoader** recoit un chargement d'une entité qui va/est en train d'être déchargée. on cancel() la tache de déchargement (ce qui annule le déchargement des capacités) et on ajoute la tache de chargement à la suite. ce qui va appeler **CapacityLoader** pour charger les capacités, et va annuler les taches de chargement des capacités
+				- [ ] failed ???? -> échouée. on rééssaie, et se propage au dessus si refailed après x essais ?
 
 		- [x] pareil imbrication de [CapableLoadTask] avec d'autres [CapableLoadTask] ??
 			- [x] en mode on doit loader 3 chests. sauf que en fait on doit loader 7 apples et 1 laptop dans ces chests. sauf que en fait on doit loader 3 modules et 4 files dans ce laptop.
 
-		- [ ] une [CapableLoadTask] peut possèder plusieurs [SubTask] ?
+		- [x] une [CapableLoadTask] peut possèder plusieurs [SubTask] ?
 		- [ ] on réunit tous les types de tasks sous une seule classe mère [[LoadTask]] 
 			- [x] ChunkLoadTask : LoadTask --> et pareil unload
 			- [ ] CapableLoadTask : LoadTask --> et pareil unload
 			- [ ] CapacityLoadTask : LoadTask --> et pareil unload
 
 			- [ ] chaque load task possède :
-				- [ ] un **state** & **IsDone** & **OnDone**
-				- [ ] une liste de string **ids** à charger
-				- [ ] une list **sub_tasks** de load tasks.
-				- [ ] des methodes Constructor, Done & Clear virtual déjà implémentées
-				- [ ] une méthode Run(ChunkLoader loader) abstract
+				- [x] un **state** & **IsDone** & **OnDone**
+				- [x] une liste de string **ids** à charger
+				- [x] une list **sub_tasks** de load tasks.
+				- [x] des methodes Constructor, Done & Clear virtual déjà implémentées
+				- [x] une méthode Run(ChunkLoader loader) abstract
 
-				- [ ] a t on besoin d'une methode/event **Cancel()** / **OnCancel** ???
-	
-		
+				- [x] a t on besoin d'une methode/event **Cancel()** / **OnCancel** ???
+
+
+
+
+	- [ ] étudier comment les capables sont chargés actuellement
+		- [x] écrire un premier jet CapableLoadTask avec un [CapableLoader]
+		- [ ] comment on gère les templates ?
+			- [ ] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? sinon on peut mettre un flag dans **CapableLoadTask** eskeonveudutemplate??
+
+		- [ ] comment on gère la synchronicité de **LoadCapablesInstantly** ??
+			- [ ] dans un 1er temps on peut avoir une method instantanée dans le Loader ?
+			- [ ] sinon on fait que les methodes doivent attendre la fin des task pour le récup
+				- [ ] wait for task.Done, puis vérifie que c'est successful !task.Canceled
+
+		- [ ] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
+
+
+	- [ ] faire des tests :
+		- [ ] tester qu'un load de chunk envoient bien les bonnes ids au CapableLoader
+		- [ ] tester que MovableEngine unregister bien les movables
+
+
+
+
+
 	- [ ] faire que les items sont spawnés avec leur feet activé comme le reste
 		  > résout les problèmes d'items stackés invisibles les uns sur les autres
