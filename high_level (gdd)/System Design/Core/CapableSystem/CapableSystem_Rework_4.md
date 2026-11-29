@@ -35,7 +35,7 @@
 		- [x] une [CapableLoadTask] peut possèder plusieurs [SubTask] ?
 		- [ ] on réunit tous les types de tasks sous une seule classe mère [[LoadTask]] 
 			- [x] ChunkLoadTask : LoadTask --> et pareil unload
-			- [ ] CapableLoadTask : LoadTask --> et pareil unload
+			- [x] CapableLoadTask : LoadTask --> et pareil unload
 			- [ ] CapacityLoadTask : LoadTask --> et pareil unload
 
 			- [ ] chaque load task possède :
@@ -53,19 +53,27 @@
 	- [ ] étudier comment les capables sont chargés actuellement
 		- [x] écrire un premier jet CapableLoadTask avec un [CapableLoader]
 		- [ ] comment on gère les templates ?
-			- [ ] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? sinon on peut mettre un flag dans **CapableLoadTask** eskeonveudutemplate??
+			- [ ] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? [+1]
+				- ~~sinon on peut mettre un flag dans **CapableLoadTask** eskeonveudutemplate??~~ [-18]
+			- [ ] 
 
 		- [ ] comment on gère la synchronicité de **LoadCapablesInstantly** ??
-			- [ ] dans un 1er temps on peut avoir une method instantanée dans le Loader ?
+			- [ ] dans un 1er temps on peut avoir une method instantanée dans le Loader ? [+1]
 			- [ ] sinon on fait que les methodes doivent attendre la fin des task pour le récup
+				- [ ] notamment dans ChunkEngine.LoadChunks() qui devrait plutôt passer une List<**ChunkLoadTask**> !!!
 				- [ ] wait for task.Done, puis vérifie que c'est successful !task.Canceled
+				- [ ] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
+					- [ ] controller
+					- [ ] aio loader
 
-		- [ ] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
+		- [x] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
+		- [ ] wire les subtasks **ChunkUnloadTask** as well
 
 
 	- [ ] faire des tests :
-		- [ ] tester qu'un load de chunk envoient bien les bonnes ids au CapableLoader
+		- [x] tester qu'un load de chunk envoient bien les bonnes ids au CapableLoader
 		- [ ] tester que MovableEngine unregister bien les movables
+			- [ ] notamment gérer les immediate unload par rapport à MovableEngine, pour le moment ils sont dégommés
 
 
 
