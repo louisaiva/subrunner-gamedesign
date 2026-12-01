@@ -16,7 +16,7 @@
 - ## **TODO**
 
 
-	- [ ] comment on gère les task ?
+	- [x] comment on gère les task ?
 		- [x] les tasks ont besoin d'être imbriquées non ? en mode [ChunkLoadTask] a besoin de connaitre ses [CapableLoadTask] et doit attendre qu'elles soient finies pour être réellement finie ?
 			- [x] ça signifie que, si on load plusieurs chunks task par task et qu'on attend **task.IsDone** pour passer à la prochaine task bah on perd tout l'interet d'avoir un loader de capable en pile
 			- [x] plusieurs états ? (+1)
@@ -33,12 +33,12 @@
 			- [x] en mode on doit loader 3 chests. sauf que en fait on doit loader 7 apples et 1 laptop dans ces chests. sauf que en fait on doit loader 3 modules et 4 files dans ce laptop.
 
 		- [x] une [CapableLoadTask] peut possèder plusieurs [SubTask] ?
-		- [ ] on réunit tous les types de tasks sous une seule classe mère [[LoadTask]] 
+		- [x] on réunit tous les types de tasks sous une seule classe mère [[LoadTask]] 
 			- [x] ChunkLoadTask : LoadTask --> et pareil unload
 			- [x] CapableLoadTask : LoadTask --> et pareil unload
-			- [ ] CapacityLoadTask : LoadTask --> et pareil unload
+			- [x] CapacityLoadTask : LoadTask --> et pareil unload
 
-			- [ ] chaque load task possède :
+			- [x] chaque load task possède :
 				- [x] un **state** & **IsDone** & **OnDone**
 				- [x] une liste de string **ids** à charger
 				- [x] une list **sub_tasks** de load tasks.
@@ -47,36 +47,48 @@
 
 				- [x] a t on besoin d'une methode/event **Cancel()** / **OnCancel** ???
 
-
-
-
 	- [ ] étudier comment les capables sont chargés actuellement
 		- [x] écrire un premier jet CapableLoadTask avec un [CapableLoader]
-		- [ ] comment on gère les templates ?
-			- [ ] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? [+1]
+		- [x] comment on gère les templates ?
+			- [x] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? [+1]
 				- ~~sinon on peut mettre un flag dans **CapableLoadTask** eskeonveudutemplate??~~ [-18]
-			- [ ] 
 
-		- [ ] comment on gère la synchronicité de **LoadCapablesInstantly** ??
-			- [ ] dans un 1er temps on peut avoir une method instantanée dans le Loader ? [+1]
+		- [x] comment on gère la synchronicité de **LoadCapablesInstantly** ??
+			- [x] dans un 1er temps on peut avoir une method instantanée dans le Loader ? [+1]
 			- [ ] sinon on fait que les methodes doivent attendre la fin des task pour le récup
 				- [ ] notamment dans ChunkEngine.LoadChunks() qui devrait plutôt passer une List<**ChunkLoadTask**> !!!
-				- [ ] wait for task.Done, puis vérifie que c'est successful !task.Canceled
+				- [x] wait for task.Done, puis vérifie que c'est successful !task.Canceled
 				- [ ] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
 					- [ ] controller
 					- [ ] aio loader
 
 		- [x] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
-		- [ ] wire les subtasks **ChunkUnloadTask** as well
+		- [x] wire les subtasks **ChunkUnloadTask** as well
 
-
-	- [ ] faire des tests :
+	- [x] faire des tests :
 		- [x] tester qu'un load de chunk envoient bien les bonnes ids au CapableLoader
-		- [ ] tester que MovableEngine unregister bien les movables
-			- [ ] notamment gérer les immediate unload par rapport à MovableEngine, pour le moment ils sont dégommés
+		- [x] tester que MovableEngine unregister bien les movables
+			- [x] notamment gérer les immediate unload par rapport à MovableEngine, pour le moment ils sont dégommés
 
+		- [x] bug potentiel : quand on décharge beaucoup d'entités, puis qu'on entre dans un chunk qui nous fait recharger des entités, ça pause pendant quelques secondes le déchargement des entités, puis après ça reprend au bout d'un moment. c'est comme si les nouvelles tasks étaient faites en 1er ou alors y'a un bug qq part qui fait fail une task ou plusieurs ce qui bloque la boucle ?
+			- [x] ça venait de la non-propagation du cancel chunk unload to capable unloads, maintenant que les subtasks sont wired ca a l'air okay
 
+		- [x] bugs : distributer & printer not spawning items
+		- [x] bugs : level translator creation de doors aussi a l'air de planter
 
+	- [ ] appliquer le déchargement async des capacities as well ?
+
+	- [ ] migrer le chargement des **Container** vers un chargement async
+
+	- [ ] migrer le chargement des items vers un chargement asynchrone
+		- [ ] on demande **LoadCapableAsync** et on AddRange() les tasks aux sub tasks
+		- [ ] ensuite dans CapableLoader.load_immediately() on cancel ces sub tasks et on call CapableLoader.load_immediately(item) en récupérant les id des tasks
+		- [ ] 
+
+	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
+		- [ ] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
+		- [ ] ptet faudrait que le provider soit désactivé et qu'on l'enabled seulement dans MotorCapacity.FinalizeLoad() ??
+		- [ ] aussi vérifier qu'on a bien qu'un seul callback quand on le supprime dans MotorCapacity
 
 
 	- [ ] faire que les items sont spawnés avec leur feet activé comme le reste
