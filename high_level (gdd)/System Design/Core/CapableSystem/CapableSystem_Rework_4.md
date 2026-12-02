@@ -101,6 +101,8 @@
 
 	- [ ] fixer le bug des itempool mal connectés quand on ouvre un coffre typiquement, on dirait on arrive pas à se connecter à aucune pool jamais
 
+	- [ ] quand on spawn une box de lentilles et qu'on part SANS l'avoir ouverte, puis qu'on revient (unload/load) et qu'on ouvre la box bah ça spawn pas les lentilles ? on dirait elles ont disparue ://
+
 	- [ ] migrer le chargement des **Container** vers un chargement async
 
 	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
