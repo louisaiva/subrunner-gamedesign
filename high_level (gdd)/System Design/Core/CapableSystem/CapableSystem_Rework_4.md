@@ -60,7 +60,8 @@
 				- [x] wait for task.Done, puis vérifie que c'est successful !task.Canceled
 				- [ ] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
 					- [ ] controller
-					- [ ] aio loader
+					- [x] aio loader
+						- mdr c l'un des seuls que j'ai fait donc asy arrete de dire dla demer
 
 		- [x] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
 		- [x] wire les subtasks **ChunkUnloadTask** as well
@@ -76,20 +77,35 @@
 		- [x] bugs : distributer & printer not spawning items
 		- [x] bugs : level translator creation de doors aussi a l'air de planter
 
-	- [ ] appliquer le déchargement async des capacities as well ?
+	- [x] appliquer le déchargement async des capacities as well ?
+
+	- [x] faire await le **AIO_Loader** pour le **LevelNavBaker**
+
+	- [x] bug majeur de leaking de duplication dans capacity loaded_ids ,???
+	
+	- [x] faire que les items sont spawnés avec leur feet activé comme le reste
+		- résout les problèmes d'items stackés invisibles les uns sur les autres
+		- [x] peutetre ça a à voir avec Item.OnItemDropped() ???? et le weird "item_was_just_dropped" in Item.GetRealRoom()
+		- [x] ptet faut simplement décaler l'event firing in FinalizeLoad() ça peut régler des issues
+
+	- [x] migrer le chargement des items vers un chargement asynchrone
+		- [x] on demande **LoadCapableAsync** et on AddRange() les tasks aux sub tasks
+		- [x] ensuite dans CapableLoader.load_immediately() on cancel ces sub tasks et on call CapableLoader.load_immediately(item) en récupérant les id des tasks
+	- [x] migrer objectplacer to async
+		- [x] en fait c'était la duplication de templates dans l'inventaire de box, désormais CapableEngine.DuplicateTemplate() duplicate aussi les item templates qu'il trouve dans data.inventory du template principal
+
+	- [ ] remettre des logs extended qui disent quelle data est loadée
+		- [ ] dans capableloader
+			- [ ] d'ailleurs virer les logs extended de visualization, c du visu mdr
+		- [ ] dans capacityloader
+
+	- [ ] fixer le bug des itempool mal connectés quand on ouvre un coffre typiquement, on dirait on arrive pas à se connecter à aucune pool jamais
 
 	- [ ] migrer le chargement des **Container** vers un chargement async
-
-	- [ ] migrer le chargement des items vers un chargement asynchrone
-		- [ ] on demande **LoadCapableAsync** et on AddRange() les tasks aux sub tasks
-		- [ ] ensuite dans CapableLoader.load_immediately() on cancel ces sub tasks et on call CapableLoader.load_immediately(item) en récupérant les id des tasks
-		- [ ] 
 
 	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
 		- [ ] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
 		- [ ] ptet faudrait que le provider soit désactivé et qu'on l'enabled seulement dans MotorCapacity.FinalizeLoad() ??
 		- [ ] aussi vérifier qu'on a bien qu'un seul callback quand on le supprime dans MotorCapacity
 
-
-	- [ ] faire que les items sont spawnés avec leur feet activé comme le reste
-		  > résout les problèmes d'items stackés invisibles les uns sur les autres
+	- [ ] faire qu'un cancel/fail de task load fasse entrer dans un state Clean() ou Rollback() qui appelle l'opération inverse des subtasks qui jusqu'ici étaient successful
