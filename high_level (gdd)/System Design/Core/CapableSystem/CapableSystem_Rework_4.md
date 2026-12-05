@@ -47,7 +47,7 @@
 
 				- [x] a t on besoin d'une methode/event **Cancel()** / **OnCancel** ???
 
-	- [ ] étudier comment les capables sont chargés actuellement
+	- [x] étudier comment les capables sont chargés actuellement
 		- [x] écrire un premier jet CapableLoadTask avec un [CapableLoader]
 		- [x] comment on gère les templates ?
 			- [x] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? [+1]
@@ -55,13 +55,14 @@
 
 		- [x] comment on gère la synchronicité de **LoadCapablesInstantly** ??
 			- [x] dans un 1er temps on peut avoir une method instantanée dans le Loader ? [+1]
-			- [ ] sinon on fait que les methodes doivent attendre la fin des task pour le récup
-				- [ ] notamment dans ChunkEngine.LoadChunks() qui devrait plutôt passer une List<**ChunkLoadTask**> !!!
+			- [x] sinon on fait que les methodes doivent attendre la fin des task pour le récup
+				- [x] notamment dans ChunkEngine.LoadChunks() qui devrait plutôt passer une List<**ChunkLoadTask**> !!!
 				- [x] wait for task.Done, puis vérifie que c'est successful !task.Canceled
-				- [ ] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
+				- [x] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
 					- [ ] controller
 					- [x] aio loader
 						- mdr c l'un des seuls que j'ai fait donc asy arrete de dire dla demer
+					- gg il reste que le controller ça y est !!
 
 		- [x] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
 		- [x] wire les subtasks **ChunkUnloadTask** as well
@@ -94,20 +95,61 @@
 	- [x] migrer objectplacer to async
 		- [x] en fait c'était la duplication de templates dans l'inventaire de box, désormais CapableEngine.DuplicateTemplate() duplicate aussi les item templates qu'il trouve dans data.inventory du template principal
 
-	- [ ] remettre des logs extended qui disent quelle data est loadée
-		- [ ] dans capableloader
-			- [ ] d'ailleurs virer les logs extended de visualization, c du visu mdr
-		- [ ] dans capacityloader
+	- [x] remettre des logs extended qui disent quelle data est loadée
+		- [x] dans capableloader
+			- [x] d'ailleurs virer les logs extended de visualization, c du visu mdr
+		- [x] dans capacityloader
 
-	- [ ] fixer le bug des itempool mal connectés quand on ouvre un coffre typiquement, on dirait on arrive pas à se connecter à aucune pool jamais
+	- [x] faire un debug pooler qui indique le nombre de capacités sleeping dans leur pool, le nombre de capacités loadées, et pareil pour chunks & capables
 
-	- [ ] quand on spawn une box de lentilles et qu'on part SANS l'avoir ouverte, puis qu'on revient (unload/load) et qu'on ouvre la box bah ça spawn pas les lentilles ? on dirait elles ont disparue ://
+	- [x] debug la suppression de capacités dynamiques des items parfois wtf
 
-	- [ ] migrer le chargement des **Container** vers un chargement async
+	- [x] fixer le bug des itempool mal connectés quand on ouvre un coffre typiquement, on dirait on arrive pas à se connecter à aucune pool jamais
+		- [x] quand on spawn une box de lentilles et qu'on part SANS l'avoir ouverte, puis qu'on revient (unload/load) et qu'on ouvre la box bah ça spawn pas les lentilles ? on dirait elles ont disparue ://
+		- [x] on dirait quand on load/unload ça perd toute notion de pool dans l'inventaire mdr, ptet la saveinstancedata ou une connerie comme ça dans l'inventaire
+
+	- [x] migrer le chargement des **Container** vers un chargement async
+
+
+	- [x] faire que level translator soit async aussi
+		- [x] + relier boutons à des animations
+
+	- [ ] container bug quand on save ça sauvegarde pas l'item correctement
+		- [ ] quand on load un sofa, des fois ça nous tp direct dessus, comme si ça passait dans le FinalizeLoad() alors qu'on est plus dessus ? faudrait recheck la save ouai
+
+	- [ ] controller quand on respawn on a plus d'items :///
 
 	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
-		- [ ] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
-		- [ ] ptet faudrait que le provider soit désactivé et qu'on l'enabled seulement dans MotorCapacity.FinalizeLoad() ??
+		- [x] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
+		- [x] ptet faudrait que le provider soit désactivé et qu'on l'enabled seulement dans MotorCapacity.FinalizeLoad() ??
 		- [ ] aussi vérifier qu'on a bien qu'un seul callback quand on le supprime dans MotorCapacity
 
-	- [ ] faire qu'un cancel/fail de task load fasse entrer dans un state Clean() ou Rollback() qui appelle l'opération inverse des subtasks qui jusqu'ici étaient successful
+		- [ ] autre bug chiant de OnActionEnd() qui n'a plus d'ia bouhh loser va
+
+
+
+
+- ## **LONG TERM**
+
+
+	- [ ] [long-term] quand on fait des allers retours à côté de beaucoup d'items de sorte à les charger/décharger très rapidement ça fait drop des erreurs, comme si ça desync rapidement Loader.loaded_ids & la loaded ids de la bank
+		- [ ] tester avec pas bcp d'items
+		- [ ] peut etre c'est une histoire de rollback ? en meme temps pas sur
+		- [ ] et aussi (peut etre c lié) on a des erreurs de unload finalizing de capables quand on fait ça
+
+		- [ ] ok j'ai une explication au moins pour l'erreur de unload finalizing :
+			- rien n'est chargé
+			- on charge bcp d'apples -> 200 LT (load tasks) créées
+			- on les décharge direct -> 200 LT canceled, 200 UT créées
+			- on attend ici (donc ça continue de décharger)
+			- les 200 UT mettent succès pcq les apples étaient déjà déchargées, donc on suppose qu'on a réussi à les décharger.
+			- on arrive dans OnTaskSuccess : le capable est null pcq en fait c'était déjà déchargé donc on a pas de capable mdr
+
+		- [ ] pour l'autre pb il suffit de faire l'opération inverse :
+			- 200 apples sont chargée
+			- on unload tout -> 200 UT créées
+			- on les recharge direct -> 200 UT canceled, 200 LT créées
+			- on attend ici
+			- pendant 1 run, ça fait des trucs zarb et ça marque autant d'erreurs que de load tasks handled durant cette frame ?
+
+	- [ ] [long-term] faire qu'un cancel/fail de task load fasse entrer dans un state Clean() ou Rollback() qui appelle l'opération inverse des subtasks qui jusqu'ici étaient successful
