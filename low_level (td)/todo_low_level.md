@@ -138,7 +138,7 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 	- [x] et rajouter **inventory button**
 	- [x] faire que ça popup une vérification quand on veut quitter le jeu et qu'on est pas à un canap
 
-	- [ ] bug : event feedbacks on virtual keyboard are resetted and throw errors when switching scene (game -> title screen -> game). step to reproduce : need to open the kb once in the first game scene.
+	- [x] bug : event feedbacks on virtual keyboard are resetted and throw errors when switching scene (game -> title screen -> game). step to reproduce : need to open the kb once in the first game scene.
 
 
 # A TRIER

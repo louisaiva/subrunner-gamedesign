@@ -114,10 +114,12 @@
 	- [x] faire que level translator soit async aussi
 		- [x] + relier boutons à des animations
 
-	- [ ] container bug quand on save ça sauvegarde pas l'item correctement
-		- [ ] quand on load un sofa, des fois ça nous tp direct dessus, comme si ça passait dans le FinalizeLoad() alors qu'on est plus dessus ? faudrait recheck la save ouai
+	- [x] container bug quand on save ça sauvegarde pas l'item correctement
+		- [x] quand on load un sofa, des fois ça nous tp direct dessus, comme si ça passait dans le FinalizeLoad() alors qu'on est plus dessus ? faudrait recheck la save ouai
 
-	- [ ] controller quand on respawn on a plus d'items :///
+	- [x] controller quand on respawn on a plus d'items :///
+
+
 
 	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
 		- [x] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
@@ -127,6 +129,15 @@
 		- [ ] autre bug chiant de OnActionEnd() qui n'a plus d'ia bouhh loser va
 
 
+	- [ ] trouver un fix temporaire qui réduit les integrity difference between loader & bank, et fait en sorte qu'aucun capable reste en loaded not ready
+		- [ ] revoir la method LoadTask.Cancel()
+			- [ ] d'abord on vérifie si on est done, si oui y'a rien a faire de plus
+			- [ ] ensuite on appelle cancel sur tous les children
+			- [ ] ensuite on peut vérifier si on peut finalize directement
+				- c presque un equivalent de UpdateState() sauf qu'on supprime pas les subtasks ?
+			- [ ] si on est maintenant done, on return aussi (on a été finalized prematurely)
+			- [ ] sinon, on cancel
+			- > oblige le canceling d'une task d'avoir toutes les tasks done avant de se canceler soit meme je crois ?
 
 
 - ## **LONG TERM**
@@ -153,3 +164,26 @@
 			- pendant 1 run, ça fait des trucs zarb et ça marque autant d'erreurs que de load tasks handled durant cette frame ?
 
 	- [ ] [long-term] faire qu'un cancel/fail de task load fasse entrer dans un state Clean() ou Rollback() qui appelle l'opération inverse des subtasks qui jusqu'ici étaient successful
+
+	- [long-term] : ok here we can list the ways to fix leaking issues in the loaders :
+		
+		- opt 1 : have a single task per loadable thing. this loadable has some states and methods to go through the states, and the loadtask only handles these states jumping.
+			- ex : capacity states are :
+				- Loaded
+				- BeforeLoad
+				- BeforeUnload
+				- Unloaded
+			- to jump from a state to another we have some methods as well :
+				- Unloaded -[LoadData]-> BeforeLoad -[FInalizeLoad]-> Loaded
+				- Loaded -[Save]-> BeforeUnload -[UnloadData]-> Unloaded
+
+			- the load task only have 3 states :
+				- waiting
+				- running
+				- done
+			- and it has a **start** and **end** targets states
+			- then when our loader is asked to load a capacity, we check if we have some for the id :
+				- if we have a waiting one, we just change its start & end
+				- if we have a running one, we wait for it to finish it sub state, and relaunch it with different start & end
+				- if we have none, we create a new one
+			- and the done loadtasks are destroyed automatically

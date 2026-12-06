@@ -1,8 +1,13 @@
 
 
 
+## Editor log :
 
-## 1. **NO ERRORS ARE SHOWING UP ? :///**
+C:\Users\nomaj\AppData\Local\Unity\Editor
+
+
+
+## **NO ERRORS ARE SHOWING UP ? :///**
 
 await task : www.jorgenhoc.org/en/blog/async-exception-handling-csharp
 
