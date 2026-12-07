@@ -3,8 +3,8 @@
 - [x] [[CapableSystem_Proto]]
 - [x] [[CapableSystem_Rework_1]]
 - ~~[[CapableSystem_Rework_2]]~~
-- [ ] [[CapableSystem_Rework_3]]
 - [ ] [[CapableSystem_Rework_4]]
+- [ ] [[CapableSystem_Rework_3]]
 
 
 ---
@@ -32,7 +32,7 @@ C'est un système de type [[DOPE Pattern Design]] qui comporte 4 composants :
 
 	- stocke les capables data loadées et les capables templates. permet à n'importe qui de récupérer n'importe quel capable & capable data efficacement.
 
-	- est relié à un [Loader] qui gère la pile de chargement/déchargement des capables ainsi qu'un système de **Task** qui permet notamment aux chunks de savoir s'ils sont loadés complètement : [[CapableSystem_Rework_4]]
+	- est relié à un [Loader] qui gère la pile de chargement/déchargement des capables ainsi qu'un système de **Task** qui permet notamment aux chunks de savoir s'ils sont loadés complètement : [[CapableSystem_Rework_3]]
 
 
 - ## 2. [CapableBank]
@@ -72,7 +72,7 @@ le [CapableSystem] contient aussi différents sub systèmes :
 ---
 # problèmes actuels
 
-- [ ] problème de [design] : instance/template data [[CapableSystem_Rework_3]]
+- [ ] problème de [design] : instance/template data [[CapableSystem_Rework_4]]
 
 - [ ] bug de [timing] edge case :
 	- [ ] lorsqu'on décharge une room, si un mob quitte cette room au mauvais moment, alors il peut changer de room MAIS quand même être déchargé par le [[CapableSystem]] parce qu'on l'avait mis dans sa liste à décharger.

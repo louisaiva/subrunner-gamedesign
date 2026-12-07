@@ -36,3 +36,10 @@
 
 - ## FMOD
 	- for audio
+
+
+
+
+
+# OTHER POTENTIALS COOL ASSETS :
+- ui masks mais pas sur que ça soit hierarchy-free : https://github.com/mob-sakai/UnmaskForUGUI/tree/main#installation

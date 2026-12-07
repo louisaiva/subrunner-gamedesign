@@ -118,15 +118,15 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 # [ ] 1.5.3x : Core Preparation
 
 - ### Finish COre design
-	- [x] design [[CapableSystem_Rework_4]]
+	- [x] design [[CapableSystem_Rework_3]]
 	- [ ] design [[ChunkSystem_Rework_3]]
-	- [ ] design [[CapableSystem_Rework_3]]
+	- [ ] design [[CapableSystem_Rework_4]]
 	- [ ] design [[AnimSystem_Rework_1]]
 
 - ### Finish COre Reworks
-	- [ ] implement [[CapableSystem_Rework_4]]
+	- [ ] implement [[CapableSystem_Rework_3]]
 	- [ ] implement [[ChunkSystem_Rework_3]]
-	- [ ] (implement [[CapableSystem_Rework_3]])
+	- [ ] (implement [[CapableSystem_Rework_4]])
 	- [ ] (implement [[AnimSystem_Rework_1]])
 
 

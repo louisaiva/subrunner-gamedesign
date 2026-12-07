@@ -6,184 +6,91 @@
 ---
 - ## **objectifs**
 
-	- réécrire une pipeline de load de capable par **Task** sur le modèle déjà existant cf [[ChunkLoader]].
-	- permettre de savoir quand un [[Chunk]] est finalement complètement loadé. Permettrait aussi de savoir dcp quand le [[World]] est loadé.
-	- Résoudre les problèmes edge cases de timing lors de la fin du loading de capables en boucle.
+	- permettre de changer des paramètres de template d'une instance déjà spawnée. ce qui résout un énorme problème de [design/workflow] :
+	
+		- Actuellement, une fois qwin spawnée, toutes ses variables et les variables de ses capacités sont stockées et sauvegardées. si après son spawn on change des variables sur le template "qwin" ou sur les templates de ses capacités, cela n'aura **AUCUN** impact sur les CapableData & CapacityData déjà spawnées, ce qui veut dire que la qwin déjà spawnée ne changera pas d'un poil sa data.
+		- C'est super problématique parce que c'est chiant pour prototyper, tester des trucs. on doit soit respawn toutes les entités pour être surs qu'elles soient à jour, soit travailler en sachant que pas mal de paramètres sont deprecated. c horrible
 
 
+	- solution : séparer template/instance data avec 2 pipelines json et des attributs type [RuntimeOnly] / [InstanceData] / [KindData]
 
+		- améliore les perfs, réduit la taille de la sauvegarde
+
+		- Comment ça marche ? Bonne question jamy
+		- les variables sealed (ne possédant pas de sous variables) possédant l'attribut [KindData] dans [[CapableData]] & [[CapacityData]] sont désignés comme étant des attributs communs à tous les templates. **ILS NE DOIVENT PAS ETRE INSTANCE BASED**. Ils sont constants après l'initialisation.
+
+	- Voici un aperçu des différences avec le LOAD/SAVE flow d'avant !![[JSON LOAD & SAVE FLOW CHARTS.excalidraw]]
+	- voir [[2026_11_26]] : la pipeline LOAD JSON feed les données des fields [InstanceData] plutôt que [KindData] pcq en fait y'a plus de fields [KindData]
 ---
 - ## **TODO**
 
 
-	- [x] comment on gère les task ?
-		- [x] les tasks ont besoin d'être imbriquées non ? en mode [ChunkLoadTask] a besoin de connaitre ses [CapableLoadTask] et doit attendre qu'elles soient finies pour être réellement finie ?
-			- [x] ça signifie que, si on load plusieurs chunks task par task et qu'on attend **task.IsDone** pour passer à la prochaine task bah on perd tout l'interet d'avoir un loader de capable en pile
-			- [x] plusieurs états ? (+1)
-				- [x] waiting
-				- [x] running
-				- [x] waiting sub tasks -> si on est dans cet état, le chunk est déjà loadé mais les capables sont en train d'être loadés, on peut passer à la task suivantes
-				- [x] done -> ici on est sur que le chunk est loadé et tous ses capables aussi
-				- [x] canceled -> se propage aux tasks enfants. si on est ici ça signifie qu'on a pas fait la tache / la tache a été annulée pour diverses raisons, mais pas besoin d'annuler la tache d'au dessus ! *ex: on load un chunk, sauf qu'un de ces capables qu'on doit loader quitte le chunk au même moment. alors on doit annuler la task de chargement de cette entité, et donc annuler le chargement de ses capacités, mais on ne doit pas annuler le chargement du chunk pour autant*
-				- [obsolete] [NOPE] canceling ???? -> nécessaire si canceler une task doit appeler la tache inverse. 
-					- [-2] ne pas faire ça ça fait de la récursion. on va entrer dans des loop infinies. il vaut mieux qu'une tache soit annulée LORSQUE la tache inverse est créée. ex : **CapableLoader** recoit un chargement d'une entité qui va/est en train d'être déchargée. on cancel() la tache de déchargement (ce qui annule le déchargement des capacités) et on ajoute la tache de chargement à la suite. ce qui va appeler **CapacityLoader** pour charger les capacités, et va annuler les taches de chargement des capacités
-				- [ ] failed ???? -> échouée. on rééssaie, et se propage au dessus si refailed après x essais ?
+	- [x] vérifier que les fichiers du terrain ([ChunkData], [RoomData], [LevelData], [ControllerData] aussi tant qu'à f, [WorldData]) ne soient pas sur la pipeline json d'instance ????
+		- [x] avantages/inconvénients de les garder dans la même pipeline ?
+			- [++] on peut faire des Kind de RoomData typiquement pour appliquer des skins ?
+			- [--] signifie qu'on doit aussi passer par la pipeline de load pour fusionner les kind data dans les bonnes room
+			- [+ ] permet plus généralement d'avoir une meilleure maitrise sur les world save vu qu'on peut modifier les valeurs des templates de kind sans devoir faire tout respawn
+		- [x] ok ça semble une bonne idée de garder ça, mais dans un premier temps rester avec le pipeline de base
+			- [x] on peut pas vraiment vu que la save est en un seul fichier on peut utiliser un seul resolver pour load
+				- [x] ptet on peut utiliser le old resolver quand on load ???
+				- [x] pas besoin en fait InstanceContractResolver laisse passer toutes les variables des classes qui ne sont pas **DataHolder**
+		- [ ] [mid-term] intégrer les autres fichiers de data à la pipeline json instance/kind
 
-		- [x] pareil imbrication de [CapableLoadTask] avec d'autres [CapableLoadTask] ??
-			- [x] en mode on doit loader 3 chests. sauf que en fait on doit loader 7 apples et 1 laptop dans ces chests. sauf que en fait on doit loader 3 modules et 4 files dans ce laptop.
+	- [x] écrire un [AttributesAnalyzer] qui, à l'aide de réflection, récupère tous les types de holder data, et montre quelles variables sont [Runtime], [Instance] et [Kind]. et affiche le nombre de variables qui manquent encore un attribut
 
-		- [x] une [CapableLoadTask] peut possèder plusieurs [SubTask] ?
-		- [x] on réunit tous les types de tasks sous une seule classe mère [[LoadTask]] 
-			- [x] ChunkLoadTask : LoadTask --> et pareil unload
-			- [x] CapableLoadTask : LoadTask --> et pareil unload
-			- [x] CapacityLoadTask : LoadTask --> et pareil unload
+	- [x] marquer tous les fields de soit [KindData] soit [InstanceData], notamment :
+		- [x] dans CapableData
+			- [x] dans tous les descendants de CapableData
+		- [x] dans CapacityData
+			- [x] dans tous les descendants de CapacityData
+		- [x] dans AnimPlayerData ?
+			- [x] dans AnimLayerData ?
+		- [x] dans FeetData ?
+		- [x] dans InventoryData ?
 
-			- [x] chaque load task possède :
-				- [x] un **state** & **IsDone** & **OnDone**
-				- [x] une liste de string **ids** à charger
-				- [x] une list **sub_tasks** de load tasks.
-				- [x] des methodes Constructor, Done & Clear virtual déjà implémentées
-				- [x] une méthode Run(ChunkLoader loader) abstract
 
-				- [x] a t on besoin d'une methode/event **Cancel()** / **OnCancel** ???
+	- [ ] écrire [KindData] resolver
+		- [ ] écrire une load pipeline dans template json converter pour tester instance, kind & old pipeline
+		- [ ] faire un test avec le [TemplateJsonConverter] data script
+			- [ ] check que ça récupère bien son bon type sans rien faire avec **TypeNameHandling = TypeNameHandling.Auto**
+				- [ ] faire le test simplement dans [TemplateJsonConverter] en mimiquant un premier load depuis un instance/kind json
+			- [ ] clean l'ancien moyen de récupérer la classe précise via le field **data.kind**
 
-	- [x] étudier comment les capables sont chargés actuellement
-		- [x] écrire un premier jet CapableLoadTask avec un [CapableLoader]
-		- [x] comment on gère les templates ?
-			- [x] idéalement faut que ça soit géré en dehors du Loader, cad dans CapableEngine ? [+1]
-				- ~~sinon on peut mettre un flag dans **CapableLoadTask** eskeonveudutemplate??~~ [-18]
+	- [ ] gérer les classes qui peuvent contenir à la fois des fields [KindData] & [InstanceData]
+		- [x] les marquer avec les deux attributs comme ça les 2 contracts resolver les prennent en compte
+		- [x] faire une interface [[DataHolder]] qui sert de vérité pour les contracts.isDataClassRelative()
+		- [ ] comment on fait pour les listes ? List<**AnimLayerData**> ????
 
-		- [x] comment on gère la synchronicité de **LoadCapablesInstantly** ??
-			- [x] dans un 1er temps on peut avoir une method instantanée dans le Loader ? [+1]
-			- [x] sinon on fait que les methodes doivent attendre la fin des task pour le récup
-				- [x] notamment dans ChunkEngine.LoadChunks() qui devrait plutôt passer une List<**ChunkLoadTask**> !!!
-				- [x] wait for task.Done, puis vérifie que c'est successful !task.Canceled
-				- [x] **faire que le plus de methodes possible passent par la pipeline async** !!! les seuls restants doivent être
-					- [ ] controller
-					- [x] aio loader
-						- mdr c l'un des seuls que j'ai fait donc asy arrete de dire dla demer
-					- gg il reste que le controller ça y est !!
-
-		- [x] wire toutes les demandes de capables afin de récupérer les sub tasks du **ChunkLoadTask**
-		- [x] wire les subtasks **ChunkUnloadTask** as well
-
-	- [x] faire des tests :
-		- [x] tester qu'un load de chunk envoient bien les bonnes ids au CapableLoader
-		- [x] tester que MovableEngine unregister bien les movables
-			- [x] notamment gérer les immediate unload par rapport à MovableEngine, pour le moment ils sont dégommés
-
-		- [x] bug potentiel : quand on décharge beaucoup d'entités, puis qu'on entre dans un chunk qui nous fait recharger des entités, ça pause pendant quelques secondes le déchargement des entités, puis après ça reprend au bout d'un moment. c'est comme si les nouvelles tasks étaient faites en 1er ou alors y'a un bug qq part qui fait fail une task ou plusieurs ce qui bloque la boucle ?
-			- [x] ça venait de la non-propagation du cancel chunk unload to capable unloads, maintenant que les subtasks sont wired ca a l'air okay
-
-		- [x] bugs : distributer & printer not spawning items
-		- [x] bugs : level translator creation de doors aussi a l'air de planter
-
-	- [x] appliquer le déchargement async des capacities as well ?
-
-	- [x] faire await le **AIO_Loader** pour le **LevelNavBaker**
-
-	- [x] bug majeur de leaking de duplication dans capacity loaded_ids ,???
 	
-	- [x] faire que les items sont spawnés avec leur feet activé comme le reste
-		- résout les problèmes d'items stackés invisibles les uns sur les autres
-		- [x] peutetre ça a à voir avec Item.OnItemDropped() ???? et le weird "item_was_just_dropped" in Item.GetRealRoom()
-		- [x] ptet faut simplement décaler l'event firing in FinalizeLoad() ça peut régler des issues
+	- [ ] écrire une première load pipeline qui :
 
-	- [x] migrer le chargement des items vers un chargement asynchrone
-		- [x] on demande **LoadCapableAsync** et on AddRange() les tasks aux sub tasks
-		- [x] ensuite dans CapableLoader.load_immediately() on cancel ces sub tasks et on call CapableLoader.load_immediately(item) en récupérant les id des tasks
-	- [x] migrer objectplacer to async
-		- [x] en fait c'était la duplication de templates dans l'inventaire de box, désormais CapableEngine.DuplicateTemplate() duplicate aussi les item templates qu'il trouve dans data.inventory du template principal
+		- [ ] deserialize les templates :
+			- [ ] load les templates dans **Engine.loadTemplatesData()**
+				- [ ] construit un [TC] **Template Capable** pour chaque **Kind**
 
-	- [x] remettre des logs extended qui disent quelle data est loadée
-		- [x] dans capableloader
-			- [x] d'ailleurs virer les logs extended de visualization, c du visu mdr
-		- [x] dans capacityloader
+		- [ ] deserialize les instances :	
+			- [ ] load les instances dans **Engine.LoadWorldData()**
+			- [ ] cache les [InstanceData] fields Infos dans un dict par précise class comme on l'a déjà fait autrepart (cached_data_by_kind) pour accélerer le feedage des values de fields kind-based.
+				- [ ] attention ici c'est bien un Dict<**Type**, List<**FieldInfo**>> qu'on veut et pas basé par kind-id pcq tous les kind de memes type share les même kindspecific fieldinfo.
+				- [ ] uniquement nécessaire pour le premier template de type Type qu'on croise evidemment.
 
-	- [x] faire un debug pooler qui indique le nombre de capacités sleeping dans leur pool, le nombre de capacités loadées, et pareil pour chunks & capables
-
-	- [x] debug la suppression de capacités dynamiques des items parfois wtf
-
-	- [x] fixer le bug des itempool mal connectés quand on ouvre un coffre typiquement, on dirait on arrive pas à se connecter à aucune pool jamais
-		- [x] quand on spawn une box de lentilles et qu'on part SANS l'avoir ouverte, puis qu'on revient (unload/load) et qu'on ouvre la box bah ça spawn pas les lentilles ? on dirait elles ont disparue ://
-		- [x] on dirait quand on load/unload ça perd toute notion de pool dans l'inventaire mdr, ptet la saveinstancedata ou une connerie comme ça dans l'inventaire
-
-	- [x] migrer le chargement des **Container** vers un chargement async
+			- [ ] récupère le template correspondant du Kind (pas avec le field .kind mais en récupérant la racine de l'id) et le duplique en un nouveau [WC]
+				- [ ] réflechir comment doit fonctionner **Duplicate()**
+					- [ ]      **deep-copy** les instances based ?
+					- [ ] **reference-copy**       les kind based ?
+	
+			- [ ] feed les values des fields [InstanceData] cachés précedemment
+				- [ ] on vérifie le type du field.
+					- [ ] si c un field tout simple, on **SetValue()** direct
+					- [ ] si c un **DataHolder**, alors on le parcourt pour feed ses fields justement, on veut pas l'overwrite
+				- [ ] doit aussi feed les values des classes mères evidemment (fields de CapableData même quand on travaille sur ItemData)
 
 
-	- [x] faire que level translator soit async aussi
-		- [x] + relier boutons à des animations
-
-	- [x] container bug quand on save ça sauvegarde pas l'item correctement
-		- [x] quand on load un sofa, des fois ça nous tp direct dessus, comme si ça passait dans le FinalizeLoad() alors qu'on est plus dessus ? faudrait recheck la save ouai
-
-	- [x] controller quand on respawn on a plus d'items :///
-
-
-
-	- [ ] debug & fix l'erreur chiante de MotorCapacity & Goap
-		- [x] on dirait que quand on a un Sensor qui se lance alors qu'on est pas ready ça cherche le IA dans le parent du Provider sauf qu'on est pas ready donc on a pas de parent mdr.
-		- [x] ptet faudrait que le provider soit désactivé et qu'on l'enabled seulement dans MotorCapacity.FinalizeLoad() ??
-		- [ ] aussi vérifier qu'on a bien qu'un seul callback quand on le supprime dans MotorCapacity
-
-		- [ ] autre bug chiant de OnActionEnd() qui n'a plus d'ia bouhh loser va
-
-
-	- [ ] trouver un fix temporaire qui réduit les integrity difference between loader & bank, et fait en sorte qu'aucun capable reste en loaded not ready
-		- [ ] revoir la method LoadTask.Cancel()
-			- [ ] d'abord on vérifie si on est done, si oui y'a rien a faire de plus
-			- [ ] ensuite on appelle cancel sur tous les children
-			- [ ] ensuite on peut vérifier si on peut finalize directement
-				- c presque un equivalent de UpdateState() sauf qu'on supprime pas les subtasks ?
-			- [ ] si on est maintenant done, on return aussi (on a été finalized prematurely)
-			- [ ] sinon, on cancel
-			- > oblige le canceling d'une task d'avoir toutes les tasks done avant de se canceler soit meme je crois ?
-
-
-- ## **LONG TERM**
-
-
-	- [ ] [long-term] quand on fait des allers retours à côté de beaucoup d'items de sorte à les charger/décharger très rapidement ça fait drop des erreurs, comme si ça desync rapidement Loader.loaded_ids & la loaded ids de la bank
-		- [ ] tester avec pas bcp d'items
-		- [ ] peut etre c'est une histoire de rollback ? en meme temps pas sur
-		- [ ] et aussi (peut etre c lié) on a des erreurs de unload finalizing de capables quand on fait ça
-
-		- [ ] ok j'ai une explication au moins pour l'erreur de unload finalizing :
-			- rien n'est chargé
-			- on charge bcp d'apples -> 200 LT (load tasks) créées
-			- on les décharge direct -> 200 LT canceled, 200 UT créées
-			- on attend ici (donc ça continue de décharger)
-			- les 200 UT mettent succès pcq les apples étaient déjà déchargées, donc on suppose qu'on a réussi à les décharger.
-			- on arrive dans OnTaskSuccess : le capable est null pcq en fait c'était déjà déchargé donc on a pas de capable mdr
-
-		- [ ] pour l'autre pb il suffit de faire l'opération inverse :
-			- 200 apples sont chargée
-			- on unload tout -> 200 UT créées
-			- on les recharge direct -> 200 UT canceled, 200 LT créées
-			- on attend ici
-			- pendant 1 run, ça fait des trucs zarb et ça marque autant d'erreurs que de load tasks handled durant cette frame ?
-
-	- [ ] [long-term] faire qu'un cancel/fail de task load fasse entrer dans un state Clean() ou Rollback() qui appelle l'opération inverse des subtasks qui jusqu'ici étaient successful
-
-	- [long-term] : ok here we can list the ways to fix leaking issues in the loaders :
-		
-		- opt 1 : have a single task per loadable thing. this loadable has some states and methods to go through the states, and the loadtask only handles these states jumping.
-			- ex : capacity states are :
-				- Loaded
-				- BeforeLoad
-				- BeforeUnload
-				- Unloaded
-			- to jump from a state to another we have some methods as well :
-				- Unloaded -[LoadData]-> BeforeLoad -[FInalizeLoad]-> Loaded
-				- Loaded -[Save]-> BeforeUnload -[UnloadData]-> Unloaded
-
-			- the load task only have 3 states :
-				- waiting
-				- running
-				- done
-			- and it has a **start** and **end** targets states
-			- then when our loader is asked to load a capacity, we check if we have some for the id :
-				- if we have a waiting one, we just change its start & end
-				- if we have a running one, we wait for it to finish it sub state, and relaunch it with different start & end
-				- if we have none, we create a new one
-			- and the done loadtasks are destroyed automatically
+	- [ ] faire des tests dans le [TemplateJsonConverter.cs] :
+		- [ ] faire un simple test avec une entité dummy qu'on sauvegarde puis charge avec deux json pipelines :
+			- [ ] Old (just OldContract)
+			- [ ] Instance + Kind
+		- [ ] faire un test ou on charge carrément un monde complet pareil avec les deux pipelines
+			- [ ] peut nous aider à définir si on veut du [DataHolder] sur les chunks, level etc
+	
+	
