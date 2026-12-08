@@ -115,64 +115,77 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 	- [x] supprimer [[ItemManager]] et le remplacer par un nouveau script qui est mieux et surtout ENTIEREMENT VISUEL et sur le hud
 	- [x] faire un nouveau **HUD** avec les nouveaux sprites de barre de vie/xp, "hotbar" etc
 	- [x] faire que le [[WorldSelector]] soit accessible manette
-# [ ] 1.5.3x : Core Preparation
+# [x] 1.5.3x : Async Loaders
 
 - ### Finish COre design
 	- [x] design [[CapableSystem_Rework_3]]
-	- [ ] design [[ChunkSystem_Rework_3]]
-	- [ ] design [[CapableSystem_Rework_4]]
-	- [ ] design [[AnimSystem_Rework_1]]
+	- [x] implement [[CapableSystem_Rework_3]]
+
+
+- ### UI / QOL
+	- [x] [[2026_09_28]]
+	- [x] faire un post it system quickly (ui_pool) notamment pour le qg avec une liste des courses :
+		- pastas (last packet) !! important
+		- 2 piles AAAAAAAA
+		- 16 Yo micro sd card
+	
+	
+	- [x] rework le [[UI_Sofa]] :
+		- [x] mettre des boutons, un pour save la partie, un pour regarder la télé (qui devient eteindre la télé une fois appuyé)
+		- [x] lorsqu'on appuie sur la télé, ça allume la télé et donc ça stacke le **UI_TV** par dessus le canap.
+			- [x] pour empecher de slide à gauche à droite dans le UI_Sofa (et donc perdre les boutons quand la télé est eteinte), on doit simplement désactiver les UI_Slot de la pool UI_TV donc y'a pas d eproblème en fait ça se fait automatiquement
+
+	- [x] [[2026_11_27]]
+	- [x] dummy faire qu'il meure puis revive au bout d'un court laps de temps
+	- [x] pouvoir casser des box avec le katana
+		- [x] et aussi interagir en continu
+	- [x] check input at awake of title screen. it gets stuck with mouse even tho it receives gamepad input ?
+	- [x] cacher **save button** dans les options dev
+	- [x] et rajouter **inventory button**
+	- [x] faire que ça popup une vérification quand on veut quitter le jeu et qu'on est pas à un canap
+	- [x] bug : event feedbacks on virtual keyboard are resetted and throw errors when switching scene (game -> title screen -> game). step to reproduce : need to open the kb once in the first game scene.
+
+
+
+
+# [ ] 1.5.4x : ???
+
+
 
 - ### Finish COre Reworks
-	- [ ] implement [[CapableSystem_Rework_3]]
 	- [ ] implement [[ChunkSystem_Rework_3]]
 	- [ ] (implement [[CapableSystem_Rework_4]])
 	- [ ] (implement [[AnimSystem_Rework_1]])
 
 
 
-- ### UI / QOL
 	- [ ] trouver un moyen de fixer la resolution a 16 9
-	- [x] check input at awake of title screen. it gets stuck with mouse even tho it receives gamepad input ?
-	- [x] cacher **save button** dans les options dev
-	- [x] et rajouter **inventory button**
-	- [x] faire que ça popup une vérification quand on veut quitter le jeu et qu'on est pas à un canap
+	- [ ] rework eat capa pour manger en continu
 
-	- [x] bug : event feedbacks on virtual keyboard are resetted and throw errors when switching scene (game -> title screen -> game). step to reproduce : need to open the kb once in the first game scene.
+
+
+
 
 
 # A TRIER
 
 
+
+
+
 - [ ] fix divers bugs des [[july26demo]]/[[oct26demo]] : 
 	- [ ] [[2026_09_22]]
-	- [x] [[2026_09_28]]
-	- [x] [[2026_11_27]]
-
-- [x] dummy faire qu'il meure puis revive au bout d'un court laps de temps
-- [ ] rework eat capa pour manger en continu
-- [ ] pouvoir casser des box avec le katana
-	- [ ] et aussi interagir en continu
-
 
 
 - [ ] level design ? objects ?
 	- [ ] > mettre des objets interactifs qui ouvre un [[UI_Pool]] en particulier par exemple un placard qui affiche l'inventaire (ou miroir) tuto + récompense le joueur pour l'exploration
-	- [x] faire un post it system quickly (ui_pool) notamment pour le qg avec une liste des courses :
-		- pastas (last packet) !! important
-		- 2 piles AAAAAAAA
-		- 16 Yo micro sd card
 
 
 - [ ] ui :
 	- [x] mettre un bouton save and exit dans le [[UI_PauseMenu]] quand **dev_tools** est à 0, les deux boutons de d'hab sinon
 	- [x] UI hover pas assez visible
 		- [ ] faire que les autres UI_ItemSlot non sélectionnés perdent en opacité quand on en a un de sélectionné (comme dans UCS)
-
-	- [ ] rework le [[UI_Sofa]] :
-		- [ ] mettre des boutons, un pour save la partie, un pour regarder la télé (qui devient eteindre la télé une fois appuyé)
-		- [ ] lorsqu'on appuie sur la télé, ça allume la télé et donc ça stacke le **UI_TV** par dessus le canap.
-			- [x] pour empecher de slide à gauche à droite dans le UI_Sofa (et donc perdre les boutons quand la télé est eteinte), on doit simplement désactiver les UI_Slot de la pool UI_TV donc y'a pas d eproblème en fait ça se fait automatiquement
+		- [x] déjà réduire l'alpha global des slots normal & disabled
 
 	- [ ] rework le [[UI_TV]]:
 		- [ ] faire un écran de TV fullscreen avec que les bords de la télé et au milieu un shader qui applique un effet retro télé, avec peut etre le TV screen subrunner title au milieu ?
@@ -184,12 +197,15 @@ contrairement au [[todo_high_level]], ce document a pour but de détailler le pl
 			- [ ] faire une classe [Screen] qui contient plusieurs methodes **static** qui facilitent la vie :
 				- [ ] connaitre la world position au milieu de l'écran
 				- [ ] connaitre la canvas position au milieu de l'écran
-		- [x] déjà réduire l'alpha global des slots normal & disabled
-		- [ ] quand on hover qqch, tous les autres UI_ItemStack perdent de l'alpha
+
 	- [x] faire que quand on maintient la touche pour basculer des items d'un slottable à l'autre ça s'arrete lorsque tous les items sont dans l'autre ui.
 		- [x] > ça navigue quand même vers l'autre ui mais ça annule le drop continu. si on relache et qu'on remaintient par contre ça relance
 		- [ ] [edge-case] encore un léger bug edge case au niveau du moving ui item, des fois dcp ça prevent le prochain drop release, ce qui annule l'effet du ui moving drop, peut etre voir ça après ?
+
 	- [ ] > [mid-term] reprendre la même logique que le changement de UI_Slottable qui cancel l'**endless drop**, mais avec le **endless navigate**, seulement pour certains slottables / UI_Pool ? genre sur l'écran titre on veut pouvoir confirmer qu'on veut aller dans les options de customization
+
+	- [ ] [edge-case] bug edge-case du UI_Keyboard avec le shift quand on appuie plusieurs fois et que la souris hovered déjà un slot bah ça fait comme un click sur ce slot
+	- [ ] ui_keyboard régler le soucis des claviers différents
 
 	- [ ] est-ce qu'on peut faire que le bg devient rouge quand on se fait hacker/on prend des dégats
 
