@@ -19,7 +19,7 @@
 - objectif : optimiser les sgn est globalement fini)ystemes existants, corriger des erreurs de design en implémentant des solutions à prototyper (le desi
 
 - [ ] **Capables** :
-	- [ ] [[CapableSystem_Rework_3]]
+	- [x] [[CapableSystem_Rework_3]]
 	- [ ] [[CapableSystem_Rework_4]]
 
 - [ ] **Chunks** : 
@@ -28,6 +28,9 @@
 
  - [ ] **Anims** : [[AnimSystem_Rework_1]]
 
+
+
+## .
 
 ## Gameplay & QOL :
 

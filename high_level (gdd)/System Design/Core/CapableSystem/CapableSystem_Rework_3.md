@@ -1,7 +1,7 @@
 #rework #todo
 
 -  version de création : **1.5.2f**
--  version de résolution : **1.5.3i**
+-  version de résolution : **1.5.4a**
 
 ---
 - ## **objectifs**

@@ -3,8 +3,8 @@
 - [x] [[CapableSystem_Proto]]
 - [x] [[CapableSystem_Rework_1]]
 - ~~[[CapableSystem_Rework_2]]~~
+- [x] [[CapableSystem_Rework_3]]
 - [ ] [[CapableSystem_Rework_4]]
-- [ ] [[CapableSystem_Rework_3]]
 
 
 ---
@@ -74,12 +74,12 @@ le [CapableSystem] contient aussi différents sub systèmes :
 
 - [ ] problème de [design] : instance/template data [[CapableSystem_Rework_4]]
 
-- [ ] bug de [timing] edge case :
-	- [ ] lorsqu'on décharge une room, si un mob quitte cette room au mauvais moment, alors il peut changer de room MAIS quand même être déchargé par le [[CapableSystem]] parce qu'on l'avait mis dans sa liste à décharger.
-		- [ ] on doit vérifier que l'entité est bien toujours bien assignée à la room avant de la décharger
+- [x] bug de [timing] edge case :
+	- [x] lorsqu'on décharge une room, si un mob quitte cette room au mauvais moment, alors il peut changer de room MAIS quand même être déchargé par le [[CapableSystem]] parce qu'on l'avait mis dans sa liste à décharger.
+		- [x] on doit vérifier que l'entité est bien toujours bien assignée à la room avant de la décharger
 			- > du coup c intéressant de garder l'id de la room dans les capabledata comme ça on peut vérifier que la room est bien déchargée avant de deload l'entité
-		- [ ] comme on a changé d'algo de RoomEngine, peut etre que ce bug n'existe plus. je peux imaginer qu'il arrive si le mob trigger une autre room [OnRoomEnter] juste avant de se faire unload
-			- [ ] dans ce cas là c'est simple suffit de faire un flag dans [Capable]  [_unloading]_ comme on en a déjà un pour [Room] (+2)
+		- [x] comme on a changé d'algo de RoomEngine, peut etre que ce bug n'existe plus. je peux imaginer qu'il arrive si le mob trigger une autre room [OnRoomEnter] juste avant de se faire unload
+			- [x] dans ce cas là c'est simple suffit de faire un flag dans [Capable]  [_unloading]_ comme on en a déjà un pour [Room] (+2)
 
 
 
