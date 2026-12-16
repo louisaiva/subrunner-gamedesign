@@ -8,6 +8,9 @@
 
 # Subventions / Fellowships
 - https://unity.grantplatform.com/entry/entrant
+	- écriture du pitch deck : [[2026_12_15]]
+
+
 
 # Marketing help
 

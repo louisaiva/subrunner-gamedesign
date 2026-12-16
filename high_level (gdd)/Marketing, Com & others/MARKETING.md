@@ -20,6 +20,10 @@
 
 > Your fridge stole your pastas ? No problem. Fast-paced action based hacking metroidvania
 
+> **subrunner** is a action based 
+
+Explore the underground, fight zombies, hack doors, chase your fridge and gather ingredients in order to cook the **best pasta you will ever eat**.
+
 ## 2.2. Tags :
 
 https://www.reddit.com/r/gamedev/comments/1sex9th/steam_tags_are_one_of_the_most_important_things/

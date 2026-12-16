@@ -16,7 +16,7 @@
 
 ## CORE systems finalisation :
 
-- objectif : optimiser les sgn est globalement fini)ystemes existants, corriger des erreurs de design en implémentant des solutions à prototyper (le desi
+- objectif : optimiser les systemes existants, corriger des erreurs de design en implémentant des solutions à prototyper (le design est globalement fini)
 
 - [ ] **Capables** :
 	- [x] [[CapableSystem_Rework_3]]
