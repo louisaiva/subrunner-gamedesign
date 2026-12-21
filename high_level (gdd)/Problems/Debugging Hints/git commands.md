@@ -1,5 +1,7 @@
 
 
+pour voir l'history des commits : ``` git log ```
+
 
 pour clean les fichiers ajoutés au .gitignore récemment :
 ```
